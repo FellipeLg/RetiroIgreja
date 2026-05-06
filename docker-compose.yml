@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: churchflow-app
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    ports:
+      - "9000:9000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=churchflow
+      - DB_USERNAME=churchflow
+      - DB_PASSWORD=secret123
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - churchflow
+
+  nginx:
+    image: nginx:alpine
+    container_name: churchflow-nginx
+    ports:
+      - "8000:80"
+      - "8443:443"
+    volumes:
+      - ./backend/public:/app/public:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - churchflow
+
+  db:
+    image: mysql:8.0
+    container_name: churchflow-db
+    environment:
+      MYSQL_DATABASE: churchflow
+      MYSQL_USER: churchflow
+      MYSQL_PASSWORD: secret123
+      MYSQL_ROOT_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - churchflow
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: churchflow-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - churchflow
+
+  frontend:
+    image: node:18-alpine
+    container_name: churchflow-frontend
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run serve"
+    networks:
+      - churchflow
+
+volumes:
+  db_data:
+  redis_data:
+
+networks:
+  churchflow:
+    driver: bridge

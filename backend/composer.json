@@ -1,0 +1,65 @@
+{
+  "name": "churchflow/backend",
+  "description": "ChurchFlow - SaaS Multi-tenant para gestão de eventos em igrejas",
+  "type": "project",
+  "require": {
+    "php": "^8.3",
+    "laravel/framework": "^11.0",
+    "laravel/tinker": "^2.8",
+    "tymon/jwt-auth": "^2.0",
+    "spatie/laravel-permission": "^6.0",
+    "stripe/stripe-php": "^14.0",
+    "sendgrid/sendgrid": "^9.0",
+    "laravel/sail": "^1.29",
+    "barryvdh/laravel-cors": "^2.2"
+  },
+  "require-dev": {
+    "laravel/pint": "^1.13",
+    "laravel/sail": "^1.29",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.0",
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
+    ],
+    "post-root-package-install": [
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+    ],
+    "post-create-project-cmd": [
+      "@php artisan key:generate --ansi",
+      "@php artisan jwt:secret --ansi"
+    ],
+    "post-install-cmd": [
+      "@php artisan optimize:clear",
+      "@php artisan jwt:secret --force --ansi"
+    ]
+  },
+  "extra": {
+    "laravel": {
+      "dont-discover": []
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChurchFlow - Dashboard</title>
+    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar -->
+    <div class="flex h-screen bg-gray-100">
+        <div class="w-64 bg-gray-900 text-white p-6 overflow-y-auto">
+            <div class="flex items-center gap-2 mb-8">
+                <div class="w-8 h-8 bg-blue-600 rounded flex items-center justify-center">⛪</div>
+                <span class="text-xl font-bold">ChurchFlow</span>
+            </div>
+
+            <nav class="space-y-2">
+                <a href="#" onclick="loadPage('dashboard'); return false;" class="nav-item active block px-4 py-2 rounded-lg bg-blue-600 text-white">📊 Dashboard</a>
+                <a href="#" onclick="loadPage('events'); return false;" class="nav-item block px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300">📅 Eventos</a>
+                <a href="#" onclick="loadPage('registrations'); return false;" class="nav-item block px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300">📝 Inscrições</a>
+                <a href="#" onclick="loadPage('members'); return false;" class="nav-item block px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300">👥 Membros</a>
+                <a href="#" onclick="loadPage('settings'); return false;" class="nav-item block px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300">⚙️ Configurações</a>
+            </nav>
+
+            <div class="mt-8 pt-8 border-t border-gray-700 space-y-2">
+                <button id="user-name" class="block text-gray-300 text-sm hover:text-white">...</button>
+                <button onclick="logout()" class="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 text-sm">🚪 Sair</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="bg-white border-b border-gray-200 px-8 py-4 shadow-sm">
+                <h1 id="page-title" class="text-2xl font-bold text-gray-900">Dashboard</h1>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-auto p-8">
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page-content">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <div class="text-gray-600 text-sm">Eventos</div>
+                            <div class="text-4xl font-bold text-blue-600" id="stat-events">0</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <div class="text-gray-600 text-sm">Inscrições</div>
+                            <div class="text-4xl font-bold text-green-600" id="stat-registrations">0</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <div class="text-gray-600 text-sm">Membros</div>
+                            <div class="text-4xl font-bold text-purple-600" id="stat-members">0</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <div class="text-gray-600 text-sm">Plano</div>
+                            <div class="text-xl font-bold text-orange-600" id="stat-plan">Free</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-xl font-bold mb-4">Próximos Eventos</h3>
+                            <div id="upcoming-events" class="space-y-3">
+                                <p class="text-gray-600">Carregando...</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-xl font-bold mb-4">Últimas Inscrições</h3>
+                            <div id="latest-registrations" class="space-y-3">
+                                <p class="text-gray-600">Carregando...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Page -->
+                <div id="page-events" class="page-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">Eventos</h2>
+                        <button onclick="openEventModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">+ Novo Evento</button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Nome</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Data</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Local</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-900">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="events-list" class="divide-y">
+                                <tr><td colspan="5" class="px-6 py-4 text-center text-gray-600">Carregando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Registrations Page -->
+                <div id="page-registrations" class="page-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold mb-4">Inscrições</h2>
+                        <select id="registrations-event" onchange="loadRegistrations()" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Selecione um evento</option>
+                        </select>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Nome</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Telefone</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-900">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="registrations-list" class="divide-y">
+                                <tr><td colspan="5" class="px-6 py-4 text-center text-gray-600">Selecione um evento</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Members Page -->
+                <div id="page-members" class="page-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">Membros</h2>
+                        <button onclick="openMemberModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">+ Novo Membro</button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Nome</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Telefone</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Desde</th>
+                                    <th class="px-6 py-3 text-right text-sm font-semibold text-gray-900">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-list" class="divide-y">
+                                <tr><td colspan="5" class="px-6 py-4 text-center text-gray-600">Carregando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="page-settings" class="page-content hidden">
+                    <div class="max-w-2xl">
+                        <div class="bg-white p-6 rounded-lg shadow mb-6">
+                            <h3 class="text-xl font-bold mb-4">Informações da Igreja</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                                    <input type="text" id="settings-church-name" class="w-full px-4 py-2 border border-gray-300 rounded-lg" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input type="email" id="settings-church-email" class="w-full px-4 py-2 border border-gray-300 rounded-lg" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                                    <input type="tel" id="settings-church-phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg" disabled>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h3 class="text-xl font-bold mb-4">Seu Plano</h3>
+                            <div class="space-y-2">
+                                <p><strong>Plano Atual:</strong> <span id="settings-plan-name">Free</span></p>
+                                <p><strong>Status:</strong> <span id="settings-subscription-status">Active</span></p>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 mt-4">Fazer Upgrade</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script>
+        // Check authentication
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        }
+
+        // Initialize dashboard
+        async function initDashboard() {
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                document.getElementById('user-name').textContent = user.name;
+                await loadDashboard();
+            } catch (error) {
+                UI.notify.error('Erro ao carregar dashboard');
+                console.error(error);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const events = await api.getEvents();
+                const members = await api.getMembers();
+                const subscription = await api.getCurrentSubscription();
+
+                document.getElementById('stat-events').textContent = events.data.data.length;
+                document.getElementById('stat-members').textContent = members.data.data.length;
+                document.getElementById('stat-plan').textContent = subscription.data.plan.name;
+
+                let totalRegistrations = 0;
+                events.data.data.forEach(event => {
+                    totalRegistrations += (event.confirmed_registrations_count || 0);
+                });
+                document.getElementById('stat-registrations').textContent = totalRegistrations;
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function loadPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected page
+            document.getElementById('page-' + page).classList.remove('hidden');
+
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-blue-600', 'text-white');
+                el.classList.add('hover:bg-gray-800', 'text-gray-300');
+            });
+
+            // Update title
+            const titles = {
+                dashboard: '📊 Dashboard',
+                events: '📅 Eventos',
+                registrations: '📝 Inscrições',
+                members: '👥 Membros',
+                settings: '⚙️ Configurações'
+            };
+            document.getElementById('page-title').textContent = titles[page];
+
+            // Load page-specific data
+            if (page === 'events') loadEvents();
+            if (page === 'members') loadMembers();
+        }
+
+        async function loadEvents() {
+            try {
+                const response = await api.getEvents();
+                const events = response.data.data;
+                const html = events.map(event => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">${event.name}</td>
+                        <td class="px-6 py-4">${new Date(event.date).toLocaleDateString('pt-BR')}</td>
+                        <td class="px-6 py-4">${event.location || '-'}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                event.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                            }">${event.status}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="editEvent(${event.id})" class="text-blue-600 hover:text-blue-700 mr-3">Editar</button>
+                            <button onclick="deleteEvent(${event.id})" class="text-red-600 hover:text-red-700">Deletar</button>
+                        </td>
+                    </tr>
+                `).join('');
+                document.getElementById('events-list').innerHTML = html || '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-600">Nenhum evento</td></tr>';
+            } catch (error) {
+                UI.notify.error('Erro ao carregar eventos');
+            }
+        }
+
+        async function loadMembers() {
+            try {
+                const response = await api.getMembers();
+                const members = response.data.data;
+                const html = members.map(member => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">${member.name}</td>
+                        <td class="px-6 py-4">${member.email || '-'}</td>
+                        <td class="px-6 py-4">${member.phone || '-'}</td>
+                        <td class="px-6 py-4">${member.date_joined ? new Date(member.date_joined).toLocaleDateString('pt-BR') : '-'}</td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="editMember(${member.id})" class="text-blue-600 hover:text-blue-700 mr-3">Editar</button>
+                            <button onclick="deleteMember(${member.id})" class="text-red-600 hover:text-red-700">Deletar</button>
+                        </td>
+                    </tr>
+                `).join('');
+                document.getElementById('members-list').innerHTML = html || '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-600">Nenhum membro</td></tr>';
+            } catch (error) {
+                UI.notify.error('Erro ao carregar membros');
+            }
+        }
+
+        function openEventModal() {
+            alert('TODO: Implementar modal de criação de evento');
+        }
+
+        function openMemberModal() {
+            alert('TODO: Implementar modal de criação de membro');
+        }
+
+        function editEvent(id) {
+            alert('TODO: Implementar edição de evento');
+        }
+
+        function deleteEvent(id) {
+            UI.confirm('Deseja deletar este evento?', () => alert('TODO: Implementar delete'));
+        }
+
+        function editMember(id) {
+            alert('TODO: Implementar edição de membro');
+        }
+
+        function deleteMember(id) {
+            UI.confirm('Deseja deletar este membro?', () => alert('TODO: Implementar delete'));
+        }
+
+        async function logout() {
+            try {
+                await api.logout();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('church_id');
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        // Initialize
+        initDashboard();
+    </script>
+</body>
+</html>

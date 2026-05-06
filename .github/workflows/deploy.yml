@@ -1,0 +1,108 @@
+name: Deploy ChurchFlow
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: churchflow_test
+          MYSQL_ROOT_PASSWORD: root
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 3306:3306
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysql, pdo_mysql, bcmath, json
+
+      - name: Install Composer dependencies
+        working-directory: ./backend
+        run: |
+          composer install --no-interaction --prefer-dist
+
+      - name: Generate app key
+        working-directory: ./backend
+        run: php artisan key:generate --env=testing
+
+      - name: Generate JWT secret
+        working-directory: ./backend
+        run: php artisan jwt:secret --force
+
+      - name: Run migrations
+        working-directory: ./backend
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: churchflow_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php artisan migrate
+
+      - name: Run tests
+        working-directory: ./backend
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: churchflow_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php artisan test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: |
+          docker build -f docker/Dockerfile -t churchflow:${{ github.sha }} .
+
+      - name: Login to Docker Hub (optional)
+        if: env.DOCKER_USERNAME != ''
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: Push to Docker Hub (optional)
+        if: env.DOCKER_USERNAME != ''
+        run: |
+          docker tag churchflow:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/churchflow:latest
+          docker push ${{ secrets.DOCKER_USERNAME }}/churchflow:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Deploy to production (placeholder)
+        run: |
+          echo "Deployment step - Configure with your deployment target"
+          echo "Examples: AWS, DigitalOcean App Platform, Heroku, etc."
+
+      - name: Notify deployment
+        if: always()
+        run: echo "Deployment process completed"
